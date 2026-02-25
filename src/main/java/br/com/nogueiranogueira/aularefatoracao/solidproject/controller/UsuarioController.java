@@ -56,3 +56,4 @@ public class UsuarioController {
         return ResponseEntity.ok("Usuário criado com sucesso");
     }
 }
+

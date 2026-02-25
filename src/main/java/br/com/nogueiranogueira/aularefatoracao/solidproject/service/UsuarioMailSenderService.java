@@ -7,21 +7,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class UsuarioMailSenderService {
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final SmtpEmailService smtpEmailService;
 
-    private SmtpEmailService smtpEmailService;
-
-    public UsuarioMailSenderService() {
-        this.smtpEmailService = new SmtpEmailService();
+    // Injeção de dependência via construtor
+    public UsuarioMailSenderService(SmtpEmailService smtpEmailService) {
+        this.smtpEmailService = smtpEmailService;
     }
 
-    public void enviarEmailBoasVindas(String email) {
-        // Lógica para enviar email de boas-vindas
-        String assunto = "Bem-vindo ao nosso sistema!";
-        String mensagem = "Olá! Obrigado por se cadastrar em nosso sistema.";
+    public void enviarEmailBoasVindas(String email, String nome) {
+        String assunto = "Bem-vindo, " + nome + "!";
+        String mensagem = "Olá! Seu cadastro foi realizado com sucesso.";
         smtpEmailService.sendEmail(email, assunto, mensagem);
     }
-
-
 }
