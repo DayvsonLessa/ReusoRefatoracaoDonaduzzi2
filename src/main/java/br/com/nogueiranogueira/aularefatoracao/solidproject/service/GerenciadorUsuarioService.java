@@ -6,33 +6,36 @@ import br.com.nogueiranogueira.aularefatoracao.solidproject.repository.UsuarioRe
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
+
 @Service
 public class GerenciadorUsuarioService {
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final Map<String, RegraUsuario> regrasUsuario;
 
-   // public Usuario criarUsuario(UsuarioDTO dto) {
-    //     String tipo = dto.tipo();
-  //      if ("COMUM".equals(tipo)) {
-  //          // Regras para usuário comum
-  //          validarEmail(dto.email());
-  //          Usuario usuario = new Usuario(dto.nome(), dto.email(), dto.tipo());
-  //          usuario.setPontos(0);
-  //          return usuarioRepository.save(usuario);
-  //
-  //      } else if ("VIP".equals(tipo)) {
-  //          // Regras para usuário VIP
-  //          validarEmail(dto.email());
-  //          validarIdade(dto.idade());
-  //          Usuario usuario = new Usuario(dto.nome(), dto.email(), dto.tipo());
-  //          usuario.setPontos(100);
-  //          return usuarioRepository.save(usuario);
-  //
-  //      } else {
-  //          throw new IllegalArgumentException("Tipo inválido");
-  //      }
-  //  }
+    @Autowired
+    public GerenciadorUsuarioService(UsuarioRepository usuarioRepository,
+                                     Map<String, RegraUsuario> regrasUsuario) {
+        this.usuarioRepository = usuarioRepository;
+        this.regrasUsuario = regrasUsuario;
+    }
+
+    public Usuario criarUsuario(UsuarioDTO dto) {
+        validarEmail(dto.email());
+
+        RegraUsuario regra = regrasUsuario.get(dto.tipo().toUpperCase());
+        if (regra == null) {
+            throw new IllegalArgumentException("Tipo inválido: " + dto.tipo());
+        }
+
+        if ("VIP".equalsIgnoreCase(dto.tipo())) {
+            validarIdade(dto.idade());
+        }
+
+        Usuario usuario = regra.criar(dto);
+        return usuarioRepository.save(usuario);
+    }
 
     private void validarEmail(String email) {
         if (email == null || !email.contains("@")) {
@@ -40,9 +43,10 @@ public class GerenciadorUsuarioService {
         }
     }
 
-    private void validarIdade(int idade){
+    private void validarIdade(int idade) {
         if (idade < 18) {
             throw new IllegalArgumentException("Usuário deve ser maior de idade");
         }
     }
+
 }

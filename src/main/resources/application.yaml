@@ -1,11 +1,30 @@
 spring:
   application:
     name: solidproject
+
+  # Configuração do Banco de Dados H2
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+
+  # Configuração do JPA/Hibernate (Essencial para criar a tabela)
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update # Cria a tabela 'usuarios' automaticamente ao iniciar
+    show-sql: true     # Mostra o SQL no console para você debugar
+
+  # Configuração de E-mail (Opcional se você já configurou no SmtpEmailService.java)
   mail:
-    host: smtp.example.com
+    host: smtp.office365.com
     port: 587
-    username: your_username
-    password: your_password
+    username: seu-email@outlook.com
+    password: sua-senha-aqui
     properties:
       mail:
         smtp:
@@ -13,3 +32,5 @@ spring:
           starttls:
             enable: true
 
+server:
+  port: 8080

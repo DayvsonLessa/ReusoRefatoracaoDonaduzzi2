@@ -1,59 +1,33 @@
 package br.com.nogueiranogueira.aularefatoracao.solidproject.controller;
 
+import br.com.nogueiranogueira.aularefatoracao.solidproject.dto.UsuarioDTO;
 import br.com.nogueiranogueira.aularefatoracao.solidproject.model.Usuario;
-import org.springframework.beans.factory.annotation.Autowired;
+import br.com.nogueiranogueira.aularefatoracao.solidproject.service.GerenciadorUsuarioService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/usuarios")
 public class UsuarioController {
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private final GerenciadorUsuarioService service;
 
-    @Autowired
-    private JavaMailSender mailSender;
+    public UsuarioController(GerenciadorUsuarioService service) {
+        this.service = service;
+    }
 
     @PostMapping
-    public ResponseEntity<String> criarUsuario(@RequestBody Usuario usuario) {
-        if (usuario.getNome() == null || usuario.getNome().trim().isEmpty()) {
-            return ResponseEntity.badRequest().body("Nome é obrigatório");
+    public ResponseEntity<String> criar(@RequestBody UsuarioDTO dto) {
+        try {
+            Usuario usuarioCriado = service.criarUsuario(dto);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body("Usuário criado com sucesso: " + usuarioCriado.getNome());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Erro ao criar usuário");
         }
-        if (usuario.getEmail() == null || !usuario.getEmail().contains("@")) {
-            return ResponseEntity.badRequest().body("E-mail inválido");
-        }
-
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM usuarios WHERE email = ?",
-                Integer.class,
-                usuario.getEmail());
-        if (count != null && count > 0) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("E-mail já cadastrado");
-        }
-
-        jdbcTemplate.update(
-                "INSERT INTO usuarios (nome, email) VALUES (?, ?)",
-                usuario.getNome(),
-                usuario.getEmail());
-
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(usuario.getEmail());
-        message.setSubject("Bem-vindo!");
-        message.setText("Olá " + usuario.getNome() + ", seu cadastro foi realizado com sucesso.");
-        if (mailSender != null) {
-            mailSender.send(message);
-        }
-
-        return ResponseEntity.ok("Usuário criado com sucesso");
     }
 }
-
