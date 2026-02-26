@@ -15,7 +15,7 @@ public class RegraUsuarioComum implements RegraUsuario {
     @Override
     public Usuario criar(UsuarioDTO dto) {
         Usuario usuario = new Usuario(dto.nome(), dto.email(), dto.tipo());
-        usuario.setPontos(0); // Regra: Comum começa com 0 pontos
+        usuario.setPontos(0);
         return usuario;
     }
 }
